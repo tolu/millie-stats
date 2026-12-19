@@ -24,7 +24,7 @@ D1 `database_id` has been in `wrangler.jsonc` since the first commit.
 The same links are in the app's footer, under the build stamp.
 
 Workers Observability is already on (`observability.enabled` in
-`wrangler.jsonc`) and is server-side, so nothing is added to the page. There is
+`cloudflare.config.ts`) and is server-side, so nothing is added to the page. There is
 deliberately no analytics beacon: Cloudflare Web Analytics would have added a
 third-party script a third the size of the whole app, and the only thing it
 measures that Workers Observability does not is Core Web Vitals.
@@ -106,25 +106,26 @@ gotchas — live in [CLAUDE.md](CLAUDE.md).
 npm install && npm run dev
 ```
 
-A fresh clone typechecks after `npm install` alone: `@cloudflare/workers-types`
-is a devDependency, so there is no generated `worker-configuration.d.ts` to
-create first.
+Types for the Workers runtime and the bindings are generated from
+`cloudflare.config.ts` into `.cloudflare/types` (not committed): `npm run
+typecheck` writes them and then runs `tsc`.
 
 Local dev skips the login through `.dev.vars` (`DEV_BYPASS_AUTH = "1"`). That
-variable exists **only** there, never in `wrangler.jsonc` — a deployment with no
-secrets fails closed rather than open.
+variable exists **only** there, and `cloudflare.config.ts` declares it for
+every mode except `production` — a deployment with no secrets fails closed
+rather than open.
 
 Against the built worker:
 
 ```bash
-npm run build && npm run dev:worker
+npm run preview
 ```
 
 Fake data to look at the charts — 120 deterministic days with gaps and a rising
 napping trend:
 
 ```bash
-node scripts/seed-dev.mjs 2026-08-26 > /tmp/seed.sql && npx wrangler d1 execute millie --local --file /tmp/seed.sql
+node scripts/seed-dev.mjs 2026-08-26 > /tmp/seed.sql && npm run db:local -- /tmp/seed.sql
 ```
 
 ## Secrets
@@ -149,12 +150,13 @@ tracker rather than running files by hand — it applies only what is new, in
 filename order:
 
 ```bash
-npx wrangler d1 migrations list millie --remote
-npx wrangler d1 migrations apply millie --remote
+npx cf d1 migrations apply d6f1686c-afce-49c9-8faf-e693579de54f
 ```
 
-Files must be named `NNNN_name.sql` and live in `migrations/`. Locally, swap
-`--remote` for `--local`.
+`cf d1` takes the database id, not its name, and targets the remote database
+unless `--local` is passed. Files must be named `NNNN_name.sql` and live in
+`migrations/`; the tracking table is the one Wrangler wrote, so nothing is
+applied twice.
 
 **Write every migration so re-running it is harmless.** The tracker is per
 database, so local and remote are tracked separately, and a file applied by

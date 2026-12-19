@@ -59,10 +59,11 @@ export default defineConfig({
   },
   plugins: [
     buildClientFirst(),
-    // The Cloudflare plugin adopts Solid's `ssr` environment, so server
-    // functions run inside workerd in dev exactly as they do in production —
-    // meaning the D1 binding is the real thing, not a node-side stub.
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    // The Cloudflare plugin adopts Solid's `ssr` environment (its default
+    // since 2.0), so server functions run inside workerd in dev exactly as
+    // they do in production — meaning the D1 binding is the real thing, not a
+    // node-side stub. Worker config comes from cloudflare.config.ts.
+    cloudflare(),
     // Client start mode: no index.html, no mount file. src/App.tsx is the app,
     // src/Document.tsx is the shell. `devMiddleware: false` hands server
     // function dispatch to the Cloudflare plugin so bindings are visible.

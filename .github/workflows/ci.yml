@@ -18,6 +18,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CF_SEND_TELEMETRY: "false"
     steps:
       # Pinned to commits, not tags: a moved tag would run new code here
       # without a diff in this repository.
@@ -29,9 +31,13 @@ jobs:
       - run: npm ci
       # Lint, format and import order in one pass, annotated on the diff.
       - run: npx biome ci .
-      - run: npx tsc --noEmit
+      # Runtime and binding types are generated from cloudflare.config.ts into
+      # .cloudflare/types, which is not committed, so tsc needs them first.
+      - run: npm run typecheck
       - run: npm test
       # The build is a check of its own: the client must build before the
       # server bundle, or the shell bakes in a stale asset hash (see
       # buildClientFirst in vite.config.ts).
       - run: npm run build
+      # Builds and validates the deploy without credentials or uploads.
+      - run: npx cf deploy --prebuilt --dry-run

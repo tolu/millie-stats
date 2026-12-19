@@ -6,7 +6,7 @@ declare const __BUILT_AT__: string;
 
 // Only the one function vite.config.ts uses, rather than adding @types/node:
 // tsconfig's `types` array is deliberately narrow, and Node's globals would
-// collide with @cloudflare/workers-types' Request/Response/fetch.
+// collide with the Workers runtime types' Request/Response/fetch.
 declare module "node:child_process" {
   export function execSync(
     command: string,

@@ -46,7 +46,7 @@ const ACCOUNT = "25b5c1e5fa76ec2926c5e103e9662f5d";
 const DASH = `https://dash.cloudflare.com/${ACCOUNT}`;
 /** Both worker links are tabs on the same service page. */
 const WORKER = "/workers/services/view/millie-stats/production";
-/** The same id as `d1_databases[0].database_id` in wrangler.jsonc. */
+/** The same id as the `DB` binding's `id` in cloudflare.config.ts. */
 const D1_DATABASE = "d6f1686c-afce-49c9-8faf-e693579de54f";
 
 const LINKS = [

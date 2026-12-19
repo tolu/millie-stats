@@ -3,16 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "dev:worker": "wrangler dev --config dist/server/wrangler.json --persist-to .wrangler/state",
+    "dev": "cf dev",
+    "build": "cf build",
+    "preview": "cf build --mode preview && vite preview",
+    "typecheck": "cf workers types && tsc --noEmit",
     "test": "vitest run",
     "check": "biome check .",
     "fix": "biome check --write .",
-    "deploy": "npm run build && wrangler deploy",
-    "db:local": "wrangler d1 execute millie --local --file",
-    "db:remote": "wrangler d1 execute millie --remote --file"
+    "deploy": "cf deploy",
+    "db:local": "sh -c 'cf d1 raw d6f1686c-afce-49c9-8faf-e693579de54f --local --sql \"$(cat \"$1\")\"' --",
+    "db:remote": "sh -c 'cf d1 raw d6f1686c-afce-49c9-8faf-e693579de54f --sql \"$(cat \"$1\")\"' --"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -22,17 +22,18 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@cloudflare/vite-plugin": "^1.70.2",
-    "@cloudflare/workers-types": "^5.20261125.1",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@solidjs/vite-plugin": "^3.0.1",
+    "cf": "^1.2.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.168.0"
   },
   "allowScripts": {
-    "workerd@1.20261123.1": true,
     "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "workerd@1.20261216.1": true,
+    "workerd@1.20261123.1": true
   }
 }

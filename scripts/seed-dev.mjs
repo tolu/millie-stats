@@ -2,7 +2,7 @@
 //
 // Usage:
 //   node scripts/seed-dev.mjs 2026-08-26 > /tmp/seed.sql
-//   npx wrangler d1 execute millie --local --file /tmp/seed.sql
+//   npm run db:local -- /tmp/seed.sql
 // Deterministic (seeded PRNG) so repeated
 // runs give the same picture. Deliberately includes:
 //  - unlogged gaps, to prove they render differently from logged-clear days

@@ -29,18 +29,24 @@ not this target either.)
 ## Commands
 
 ```bash
-npm run dev          # vite + workerd, localhost:5173, login bypassed via .dev.vars
+npm run dev          # cf dev: vite + workerd, localhost:5173, login bypassed via .dev.vars
 npm test             # vitest, logic only
-npx tsc --noEmit     # TypeScript 7, ~0.3s
+npm run typecheck    # cf workers types, then TypeScript 7 (~0.3s once types exist)
 npm run check        # Biome: lint, format and import order, read-only
 npm run fix          # Biome: apply formatting and safe fixes
-npm run build        # client + server bundles
-npm run dev:worker   # the BUILT worker under wrangler dev
-npm run deploy       # build + deploy; the only way this app is deployed
+npm run build        # cf build: client + server into .cloudflare/output/v1
+npm run preview      # the BUILT worker (mode `preview`, so .dev.vars applies)
+npm run deploy       # cf deploy: build + deploy; the only way this app is deployed
 ```
 
-CI (`.github/workflows/ci.yml`) runs `biome ci`, `tsc`, the tests and the
-build on every pull request and on main. Run `npm run fix` before committing.
+Wrangler is no longer how this app is built, run or deployed: `cf` reads
+`cloudflare.config.ts` and drives Vite with `@cloudflare/vite-plugin` 2, which
+cannot be deployed by Wrangler at all. `wrangler.jsonc` and the `wrangler`
+package stay only until the first `cf deploy` has landed.
+
+CI (`.github/workflows/ci.yml`) runs `biome ci`, the typecheck, the tests,
+the build and `cf deploy --prebuilt --dry-run` on every pull request and on
+main. Run `npm run fix` before committing.
 Biome leaves Markdown alone on purpose: it pads every table cell to the widest
 row, so a one-row change rewrites the table. A rule turned off, or a
 `biome-ignore`, says why where it is written.
@@ -48,8 +54,8 @@ row, so a one-row change rewrites the table. A rule turned off, or a
 Server modules reload without a restart since `@solidjs/vite-plugin` 3.0 —
 an edit to `db.ts` reaches the next call. Before it, workerd kept the old
 bundle and a new field simply never arrived; if that symptom comes back,
-restart before debugging the logic. A change to `wrangler.jsonc` still needs
-one.
+restart before debugging the logic. A change to `cloudflare.config.ts`
+restarts the dev server by itself.
 
 Never start a dev server with Bash — use the browser-preview tooling
 (`.claude/launch.json` defines `dev`, and `worker` for the built worker on
@@ -224,9 +230,9 @@ enters it.
   asks `sameBuild()` whenever the tab becomes visible and reloads on a stale
   answer — unless `UNSAVED_WORK` in `lib/staleBuild.ts` matches: an open
   dialog, or a save that has not landed. A new place that holds input a
-  reload would lose belongs in that selector. Reproduce it with `npm run
-  build` and a restart of the `worker` preview; `wrangler dev`'s own reload
-  swaps the assets but keeps running the old server code.
+  reload would lose belongs in that selector. Reproduce it with the `worker`
+  preview open in a tab and a restart of the `worker` preview,
+  which rebuilds before it serves.
 
 ### Dictation
 
@@ -243,8 +249,12 @@ enters it.
 
 ## Types
 
-`@cloudflare/workers-types` supplies `D1Database` and `cloudflare:workers`; do
-not generate a `worker-configuration.d.ts`.
+`cf workers types` writes `.cloudflare/types/index.d.ts` from
+`cloudflare.config.ts` and the compatibility date: runtime types,
+`cloudflare:workers` and the bindings. It is not committed, so `tsc` on a
+fresh checkout fails until `npm run typecheck` (or `cf dev`/`cf build`) has
+written it. Do not add `@cloudflare/workers-types` back next to it; the two
+declare the same globals.
 
 `erasableSyntaxOnly` is on: no enums, no namespaces with runtime output, no
 parameter properties. Node 24 strips types natively and nothing may depend on a
@@ -263,8 +273,10 @@ should show up as a reviewable diff.
 ## Data and deploys
 
 - Local D1 is empty by default. `node scripts/seed-dev.mjs 2026-08-26 > /tmp/s.sql`
-  then `npx wrangler d1 execute millie --local --file /tmp/s.sql` for 120 days
-  of fake data with gaps and a trend.
+  then `npm run db:local -- /tmp/s.sql` for 120 days of fake data with gaps
+  and a trend. `cf d1` commands take the database **id**, not its name, and
+  go to the **remote** database unless `--local` is passed — the opposite of
+  Wrangler.
 - **The client environment must build before the server bundle**
   (`buildClientFirst` in `vite.config.ts`). The server bakes the client
   manifest into the prerendered shell; wrong order ships an `index.html`
@@ -280,8 +292,14 @@ should show up as a reviewable diff.
 - Summaries and dictation locally need real `ANTHROPIC_API_KEY` and
   `GEMINI_API_KEY` lines in `.dev.vars`. Never ask the user to paste a key
   into the conversation.
-- The built config keeps its own local D1 under `dist/`, so `rm -rf dist`
-  destroys it. `npm run dev:worker` pins `--persist-to` to avoid that.
+- **A `.dev.vars` key reaches the worker only if `cloudflare.config.ts`
+  declares it** with `bindings.secret()`; the plugin drops the rest without a
+  warning. They are declared for every mode except `production`, because a
+  declared secret is a required one and deploy refuses to run while any is
+  unset on the Worker. A new local-only variable goes in `localSecrets`.
+- All local state — D1, R2, dev and preview alike — lives in
+  `.cloudflare/state`. Deleting `.cloudflare/` deletes the scratch data with
+  the build output.
 - Seeded or scratch data is fake health data about a real dog. Clear it when
   done rather than leaving it lying around. That includes uploaded photos —
   clearing `photos` rows without deleting the R2 objects leaves them orphaned.
@@ -289,7 +307,7 @@ should show up as a reviewable diff.
 ## Working agreement
 
 - **A new worktree needs `npm install` and
-  `npx wrangler d1 migrations apply millie --local`** before the dev server
+  `npx cf d1 migrations apply d6f1686c-afce-49c9-8faf-e693579de54f --local`** before the dev server
   works: its local D1 starts empty, on purpose, so parallel sessions do not
   share scratch data. `.dev.vars` is copied in via `.worktreeinclude`.
 - **Never commit or push without explicit consent for that specific change.**

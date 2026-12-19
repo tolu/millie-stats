@@ -10,7 +10,7 @@
     {
       "name": "worker",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:worker", "--", "--port", "8787"],
+      "runtimeArgs": ["run", "preview", "--", "--port", "8787"],
       "port": 8787
     }
   ]

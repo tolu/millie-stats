@@ -18,7 +18,11 @@ async function bindings() {
 export async function voiceToken(): Promise<TokenReply> {
   const { GEMINI_API_KEY } = await bindings();
   if (!GEMINI_API_KEY) {
-    return { ok: false, message: "Mangler API-nøkkel. Kjør: wrangler secret put GEMINI_API_KEY" };
+    return {
+      ok: false,
+      message:
+        "Mangler API-nøkkel. Kjør: npx cf workers secrets update GEMINI_API_KEY --type secret_text",
+    };
   }
   // Retired workouts too: a note can still mention one by name.
   const workouts = await listWorkouts();

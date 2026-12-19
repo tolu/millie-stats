@@ -45,7 +45,8 @@ export default function Login(props: { onSuccess: () => void; configured: boolea
         when={props.configured}
         fallback={
           <p class="login-error" role="alert">
-            Ikke satt opp ennå. Kjør: wrangler secret put APP_PASSPHRASE
+            Ikke satt opp ennå. Kjør: npx cf workers secrets update APP_PASSPHRASE --type
+            secret_text
           </p>
         }
       >

@@ -12,7 +12,7 @@ Live at **https://millie-stats.tolu.workers.dev**
 Everything below is behind a Cloudflare login, so these links are safe to keep
 here even though this repository is public. They carry the account id, which is
 an identifier rather than a credential — useless without an API token, and the
-D1 `database_id` has been in `wrangler.jsonc` since the first commit.
+D1 database id has been in this repository since the first commit.
 
 | | |
 |---|---|
@@ -241,7 +241,7 @@ device including yours.
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-npx wrangler secret put COOKIE_SECRET
+npx cf workers secrets update COOKIE_SECRET --type secret_text
 ```
 
 That is the intended "sign everything out" lever, not a workaround. Changing

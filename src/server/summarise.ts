@@ -71,7 +71,8 @@ export async function summarise(from: string, to: string): Promise<SummaryResult
   if (!ANTHROPIC_API_KEY) {
     return {
       ok: false,
-      message: "Mangler API-nøkkel. Kjør: wrangler secret put ANTHROPIC_API_KEY",
+      message:
+        "Mangler API-nøkkel. Kjør: npx cf workers secrets update ANTHROPIC_API_KEY --type secret_text",
     };
   }
 

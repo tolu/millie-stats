@@ -32,7 +32,7 @@ type Env = {
   PHOTOS: R2Bucket;
   APP_PASSPHRASE?: string;
   COOKIE_SECRET?: string;
-  /** Set only in .dev.vars. Never define it in wrangler.jsonc. */
+  /** Set only in .dev.vars. Never declare it for production in cloudflare.config.ts. */
   DEV_BYPASS_AUTH?: string;
 };
 

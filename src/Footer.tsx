@@ -39,8 +39,8 @@ export default function Footer() {
  * The Cloudflare account these resources live in.
  *
  * Not a secret: an account id is an identifier, useless without an API token,
- * and this repository has carried the D1 `database_id` in wrangler.jsonc since
- * the first commit. Kept in one place so moving account is one edit.
+ * and this repository has carried the D1 database id since the first commit.
+ * Kept in one place so moving account is one edit.
  */
 const ACCOUNT = "25b5c1e5fa76ec2926c5e103e9662f5d";
 const DASH = `https://dash.cloudflare.com/${ACCOUNT}`;

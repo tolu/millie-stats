@@ -39,10 +39,9 @@ npm run preview      # the BUILT worker (mode `preview`, so .dev.vars applies)
 npm run deploy       # cf deploy: build + deploy; the only way this app is deployed
 ```
 
-Wrangler is no longer how this app is built, run or deployed: `cf` reads
-`cloudflare.config.ts` and drives Vite with `@cloudflare/vite-plugin` 2, which
-cannot be deployed by Wrangler at all. `wrangler.jsonc` and the `wrangler`
-package stay only until the first `cf deploy` has landed.
+`cf` reads `cloudflare.config.ts` and drives Vite with
+`@cloudflare/vite-plugin` 2. Do not reach for Wrangler: it cannot deploy these
+builds, and its local state is not the one `cf dev` reads.
 
 CI (`.github/workflows/ci.yml`) runs `biome ci`, the typecheck, the tests,
 the build and `cf deploy --prebuilt --dry-run` on every pull request and on
